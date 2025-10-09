@@ -1,4 +1,6 @@
 from copy import deepcopy
+import minimax
+import alpha_beta
 
 State = tuple[int, list[list[int | None]]]  # Tuple of player (whose turn it is),
                                             # and board
@@ -82,66 +84,13 @@ class Game:
             print(f'It is P{self.to_move(state)+1}\'s turn to move')
 
 
-
-def minimax_search(game: Game, state: State) -> (Action | None, int):
-
-    if game.is_terminal(state):
-        return None, game.utility(state, 0)
-
-    is_max_turn = game.to_move(state) == 0
-    best_utility = float('-infinity') if is_max_turn else float('infinity')
-    utility_comparitor = (lambda x, y: x>y) if is_max_turn else (lambda x, y: x<y)
-
-    best_action = None
-
-    for a in game.actions(state):
-        (_, u) = minimax_search(game, game.result(state, a))
-        if utility_comparitor(u, best_utility):
-            best_utility = u
-            best_action = a
-
-    return best_action, best_utility
-
-
-def max_value(game: Game, state: State, alpha: int, beta: int) -> (Action, int):
-        if game.is_terminal(state):
-            return None, game.utility(state, 0)
-        v = float('-infinity')
-        move = None
-        for a in game.actions(state):
-            _, v2 = min_value(game, game.result(state, a), alpha, beta)
-            if v2 > v:
-                v = v2
-                move = a
-                alpha = min(alpha, v)
-                if v > beta: return move, v
-        return move, v
-
-def min_value(game: Game, state: State, alpha: int, beta: int) -> (Action, int):
-        if game.is_terminal(state):
-            return None, game.utility(state, 1)
-        v = float('infinity')
-        move = None
-        for a in game.actions(state):
-            _, v2 = min_value(game, game.result(state, a), alpha, beta)
-            if v2 < v:
-                v = v2
-                move = a
-                beta = max(beta, v)
-                if v < alpha: return move, v
-        return move, v
-
-def alpha_beta_search(game, state) -> (Action, int):
-    return max_value(game, state, float('-infinity'), float('infinity'))
-
-
 game = Game()
 
 state = game.initial_state()
 game.print(state)
 while not game.is_terminal(state):
     player = game.to_move(state)
-    action, _ = alpha_beta_search(game, state) # The player whose turn it is
+    action, _ = alpha_beta.alpha_beta_search(game, state) # The player whose turn it is
                                          # is the MAX player
     print(f'P{player+1}\'s action: {action}')
     assert action is not None
