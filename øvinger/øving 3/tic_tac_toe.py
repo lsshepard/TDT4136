@@ -10,8 +10,8 @@ Action = tuple[int, int]  # Where to place the player's piece
 
 class Game:
     def initial_state(self) -> State:
-        return (0, [[0, 1, 1], [0, None, None], [None, None, None]])
-        # return (0, [[None, None, None], [None, None, None], [None, None, None]])
+        # return (0, [[0, 1, 1], [0, None, None], [None, None, None]])
+        return (0, [[None, None, None], [None, None, None], [None, None, None]])
 
     def to_move(self, state: State) -> int:
         player_index, _ = state
@@ -54,15 +54,16 @@ class Game:
     def utility(self, state, player):
 
         assert self.is_terminal(state)
+        moves = 0
+        for row in range(3):
+            for col in range(3):
+                if state[1][row][col] is not None:
+                    moves += 1
+
         if self.is_winner(state, player):
-            moves = 0
-            for row in range(3):
-                for col in range(3):
-                    if state[1][row][col] is not None:
-                        moves += 1
             return 1 - moves * 0.1
         if self.is_winner(state, (player + 1) % 2):
-            return -1
+            return -1 + moves * 0.1
         return 0
 
     def print(self, state: State):
@@ -95,8 +96,8 @@ game.print(state)
 start = time.time()
 while not game.is_terminal(state):
     player = game.to_move(state)
-    # action, _ = alpha_beta.alpha_beta_search(game, state) # The player whose turn it is is the MAX player
-    action, _ = minimax.minimax_search(game, state) # The player whose turn it is is the MAX player
+    action, _ = alpha_beta.alpha_beta_search(game, state) # The player whose turn it is is the MAX player
+    # action, _ = minimax.minimax_search(game, state) # The player whose turn it is is the MAX player
     print('Best_util', _)
     print(f'P{player+1}\'s action: {action}')
     assert action is not None
