@@ -1,16 +1,17 @@
 from copy import deepcopy
 import minimax
 import alpha_beta
+import time
 
 State = tuple[int, list[list[int | None]]]  # Tuple of player (whose turn it is),
                                             # and board
 Action = tuple[int, int]  # Where to place the player's piece
 
-utility_call_count = 0
 
 class Game:
     def initial_state(self) -> State:
-        return (0, [[None, None, None], [None, None, None], [None, None, None]])
+        return (0, [[0, 1, 1], [0, None, None], [None, None, None]])
+        # return (0, [[None, None, None], [None, None, None], [None, None, None]])
 
     def to_move(self, state: State) -> int:
         player_index, _ = state
@@ -51,12 +52,15 @@ class Game:
         return all(board[row][col] is not None for row in range(3) for col in range(3))
 
     def utility(self, state, player):
-        global utility_call_count
-        utility_call_count += 1
 
         assert self.is_terminal(state)
         if self.is_winner(state, player):
-            return 1
+            moves = 0
+            for row in range(3):
+                for col in range(3):
+                    if state[1][row][col] is not None:
+                        moves += 1
+            return 1 - moves * 0.1
         if self.is_winner(state, (player + 1) % 2):
             return -1
         return 0
@@ -88,13 +92,17 @@ game = Game()
 
 state = game.initial_state()
 game.print(state)
+start = time.time()
 while not game.is_terminal(state):
     player = game.to_move(state)
-    action, _ = alpha_beta.alpha_beta_search(game, state) # The player whose turn it is
-                                         # is the MAX player
+    # action, _ = alpha_beta.alpha_beta_search(game, state) # The player whose turn it is is the MAX player
+    action, _ = minimax.minimax_search(game, state) # The player whose turn it is is the MAX player
+    print('Best_util', _)
     print(f'P{player+1}\'s action: {action}')
     assert action is not None
     state = game.result(state, action)
     game.print(state)
 
-print('UTILITY CALL COUNT:', utility_call_count)
+stop = time.time()
+print('Runtime:', stop-start)
+# print('UTILITY CALL COUNT:', utility_call_count)
